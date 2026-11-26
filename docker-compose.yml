@@ -1,0 +1,50 @@
+name: tech_store
+
+services:
+  app:
+    build: .
+    container_name: tech_store_app
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: tech_store
+      DB_USER: root
+      DB_PASS: root
+    ports:
+      - "8080:8080"
+    volumes:
+      - .:/app
+    command: php -d upload_max_filesize=15M -d post_max_size=32M -S 0.0.0.0:8080 -t public
+
+  db:
+    image: mysql:8.0
+    container_name: tech_store_db
+    restart: unless-stopped
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: tech_store
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: tech_store_pma
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+    ports:
+      - "8081:80"
+
+volumes:
+  mysql_data:

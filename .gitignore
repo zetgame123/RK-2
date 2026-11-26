@@ -1,0 +1,5 @@
+includes/config.local.php
+database/infinityfree_import.sql
+*.zip
+.DS_Store
+Thumbs.db
